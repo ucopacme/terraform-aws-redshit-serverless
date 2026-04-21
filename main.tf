@@ -96,18 +96,22 @@ resource "aws_redshiftserverless_namespace" "primary" {
 }
 
 resource "aws_redshiftserverless_workgroup" "primary" {
-  namespace_name      = aws_redshiftserverless_namespace.primary.namespace_name
-  workgroup_name      = "${var.name}-workgroup"
-  base_capacity       = var.base_rpu
-  publicly_accessible = false
-  subnet_ids          = var.subnet_ids
-  security_group_ids  = var.security_group_ids
+  namespace_name       = aws_redshiftserverless_namespace.primary.namespace_name
+  workgroup_name       = "${var.name}-workgroup"
+  base_capacity        = var.base_rpu
+  publicly_accessible  = false
+  subnet_ids           = var.subnet_ids
+  security_group_ids   = var.security_group_ids
   enhanced_vpc_routing = var.enhanced_vpc_routing
-  tags                = var.tags
+  tags                 = var.tags
 
-  config_parameter {
-    parameter_key   = "require_ssl"
-    parameter_value = var.require_ssl ? "true" : "false"
+  # Dynamic config parameters
+  dynamic "config_parameter" {
+    for_each = var.config_parameters
+    content {
+      parameter_key   = config_parameter.value.parameter_key
+      parameter_value = config_parameter.value.parameter_value
+    }
   }
 
   depends_on = [aws_redshiftserverless_namespace.primary]
