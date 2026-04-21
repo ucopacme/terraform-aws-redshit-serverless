@@ -67,3 +67,11 @@ variable "enhanced_vpc_routing" {
   type        = bool
   default     = true
 }
+variable "config_parameters" {
+  description = "List of Redshift Serverless config parameters"
+  type = list(object({
+    parameter_key   = string
+    parameter_value = string
+  }))
+  default = []
+}
